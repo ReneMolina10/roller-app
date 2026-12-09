@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Auto Roller · Correos + RollerCoin Optimizer</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/rollercoin.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+
+  <!-- Aviso global al inicio cuando existe una nueva versión OTA disponible -->
+  <div id="otaBanner" class="ota-banner" style="display: none;" role="status" aria-live="polite">
+    <div class="ota-banner-info">
+      <strong id="otaBannerTitle">Existe una nueva versión disponible</strong>
+      <span id="otaBannerText" class="ota-banner-sub"></span>
+    </div>
+    <button type="button" id="otaBannerBtn" class="btn-primary btn-sm">Actualizar</button>
+  </div>
+
+  <!-- ========================================================================
+       BARRA DE NAVEGACIÓN SUPERIOR ENTRE MÓDULOS
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="brand-icon">⚡</span>
+      <span class="brand-title">Control Hub</span>
+    </div>
+
+    <nav class="main-nav-tabs">
+      <button type="button" class="main-tab-btn active" data-tab="emails">
+        📧 Correos & Gmail
+      </button>
+      <button type="button" class="main-tab-btn" data-tab="rollercoin">
+        🐹 RollerCoin Optimizer
+      </button>
+    </nav>
+
+    <div class="header-badges">
+      <button type="button" id="btnOpenMobileSettings" class="btn-outline btn-sm" title="Notificaciones, Gmail y Actualizaciones OTA">
+        ⚙️ Ajustes
+      </button>
+      <button type="button" id="themeToggle" class="btn-outline btn-sm" title="Cambiar tema">
+        ☀️ Claro
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MÓDULO 1: GENERADOR DE CORREOS & BANDEJA GMAIL (EXISTENTE)
+       ======================================================================== -->
+  <div id="moduleEmails" class="app-module app-layout">
+    <!-- COLUMNA IZQUIERDA (COL 6): GENERADOR SIMPLIFICADO -->
+    <div class="col-6">
+      <section class="card">
+        <div class="header-top">
+          <h1>⚡ Generador de Correos</h1>
+          <div class="header-badges">
+            <button type="button" id="btnExportDb" class="btn-outline btn-sm" title="Descargar copia de seguridad de los correos usados">
+              💾 Exportar BD
+            </button>
+            <label class="btn-outline btn-sm" style="cursor: pointer; margin: 0; display: inline-flex; align-items: center;" title="Importar archivo JSON de tu compañero y combinarlo sin borrar nada">
+              📥 Importar BD
+              <input type="file" id="inputImportDb" accept=".json" style="display: none;" />
+            </label>
+            <button type="button" id="btnResetRecord" class="btn-danger-outline btn-sm" title="Reiniciar conteo de usados">
+              Reiniciar usados
+            </button>
+          </div>
+        </div>
+
+        <form id="calcForm" class="input-group">
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="emailInput"
+              placeholder="Ejemplo: rene1rollercoin1cuentas@gmail.com"
+              value="rene1rollercoin1cuentas@gmail.com"
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="btn-primary">Calcular</button>
+        </form>
+
+        <div id="errorBox" class="error-msg"></div>
+
+        <div class="summary-strip">
+          <div class="summary-metrics">
+            <span class="metric-item">Usados: <strong id="statUsed" class="used-num">0</strong></span>
+            <span class="metric-item">Disponibles: <strong id="statAvailable">0</strong></span>
+            <span class="metric-item">Total: <strong id="statTotal" class="total-num">0</strong></span>
+          </div>
+          <div id="dbRecordsList" class="db-records-list"></div>
+        </div>
+
+        <div class="next-email-box" id="nextEmailCard">
+          <div>
+            <div class="next-email-label">Siguiente correo disponible</div>
+            <div class="next-email-value" id="nextEmailValue">-</div>
+            <div class="next-email-meta" id="nextEmailMeta">-</div>
+          </div>
+          <button type="button" id="btnCopyNext" class="btn-primary">
+            📋 Copiar siguiente
+          </button>
+        </div>
+
+        <div class="list-toolbar">
+          <input
+            type="text"
+            id="searchFilter"
+            placeholder="Buscar combinación (ej. r.e.n)..."
+          />
+          <select id="statusFilter">
+            <option value="all">Todos</option>
+            <option value="available">Disponibles</option>
+            <option value="used">Ya usados</option>
+          </select>
+        </div>
+
+        <div class="email-list" id="emailList"></div>
+
+        <div class="pagination-bar" id="paginationBar">
+          <span class="pagination-info" id="paginationInfo">Página 1</span>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLUMNA DERECHA (COL 6): BANDEJA DE ENTRADA GMAIL -->
+    <div class="col-6">
+      <section class="card">
+        <div class="header-top">
+          <div>
+            <h1>📬 Bandeja de Entrada Gmail</h1>
+            <div id="inboxAccountLabel" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
+              Cuenta (.env): cargando...
+            </div>
+          </div>
+          <div class="header-badges">
+            <span class="badge" id="inboxStatusBadge">Conectando...</span>
+            <button type="button" id="btnSyncInboxUsed" class="btn-outline btn-sm" title="Escanear toda la bandeja de Gmail y marcar automáticamente como usados los correos que ya llegaron">
+              ⚡ Sync Usados con Gmail
+            </button>
+            <button type="button" id="btnFetchInbox" class="btn-primary btn-sm">
+              🔄 Actualizar
+            </button>
+          </div>
+        </div>
+
+        <div id="inboxErrorBox" class="error-msg"></div>
+
+        <!-- ÚLTIMO CÓDIGO DE VERIFICACIÓN DETECTADO -->
+        <div id="latestCodeBox" class="code-banner" style="display: none;">
+          <div>
+            <div class="code-banner-label">🔑 Último código recibido</div>
+            <div class="code-banner-value" id="latestCodeValue">------</div>
+            <div class="code-banner-meta" id="latestCodeMeta"></div>
+          </div>
+          <button type="button" id="btnCopyLatestCode" class="btn-primary">📋 Copiar código</button>
+        </div>
+
+        <div class="inbox-toolbar">
+          <input
+            type="text"
+            id="inboxSearchInput"
+            placeholder="Filtrar correos recibidos (variación, asunto o remitente)..."
+            style="flex: 1; min-width: 180px; padding: 0.5rem 0.75rem; font-size: 0.86rem;"
+          />
+          <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--text-secondary); cursor: pointer;">
+            <input type="checkbox" id="chkAutoRefresh" />
+            <span id="autoRefreshLabel">Auto (15s)</span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          <span id="inboxCountText">Haz clic en un correo para abrirlo en modal</span>
+          <span id="inboxLastSyncText"></span>
+        </div>
+
+        <div class="inbox-list" id="inboxList">
+          <div style="padding: 2rem 1rem; text-align: center; color: var(--text-muted); font-size: 0.88rem;">
+            Cargando bandeja de entrada desde .env...
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MÓDULO 2: OPTIMIZADOR DE SALA ROLLERCOIN (ESTILO MINARYGANAR)
+       ======================================================================== -->
+  <div id="moduleRollercoin" class="app-module rollercoin-module" style="display: none;">
+    <!-- BARRA DE BÚSQUEDA DE PERFIL -->
+    <section class="card">
+      <div class="header-top">
+        <div>
+          <h1>🐹 RollerCoin: Optimizador y Simulador de Sala</h1>
+          <p class="subtitle" style="margin-bottom: 0;">Calcula la distribución óptima de tus mineros en los racks con mayor bonus para maximizar tu poder de minado.</p>
+        </div>
+      </div>
+
+      <form id="rcProfileForm" class="rc-profile-bar" style="margin-top: 0.85rem;">
+        <div class="rc-input-wrap">
+          <input
+            type="text"
+            id="rcProfileInput"
+            placeholder="Perfil de RollerCoin (ej. https://rollercoin.com/p/wazabe o wazabe)"
+            value="https://rollercoin.com/p/wazabe"
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit" id="btnLoadRcProfile" class="btn-primary">
+          ⚡ Cargar & Optimizar
+        </button>
+        <button type="button" id="btnLoadWazabePreset" class="btn-outline btn-sm" title="Restaurar perfil predeterminado de .env">
+          ↺ Perfil Predeterminado
+        </button>
+        <button type="button" id="btnOpenStorageModal" class="btn-outline btn-sm" title="Sincronizar mineros y racks no colocados de tu almacén">
+          📦 Sincronizar Almacén (1 Clic)
+        </button>
+        <label class="rc-history-toggle" title="Incluir en la optimización los mineros y racks guardados en tu historial de este perfil">
+          <input type="checkbox" id="chkIncludeHistory" checked />
+          <span>📚 Usar Historial</span>
+        </label>
+      </form>
+
+      <div id="rcErrorBox" class="error-msg"></div>
+
+      <!-- TARJETA DEL USUARIO -->
+      <div class="rc-user-card" style="margin-top: 1rem;">
+        <div class="rc-user-info">
+          <img id="rcAvatarImg" class="rc-avatar" src="/api/rollercoin/avatar" alt="Avatar" />
+          <div>
+            <div class="rc-user-name">
+              <span id="rcUserName">Cargando...</span>
+              <span id="rcUserLeague" class="rc-league-pill">Titan III</span>
+            </div>
+            <div id="rcUserMeta" class="rc-user-meta">Obteniendo datos de la sala de RollerCoin...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESTADÍSTICAS GENERALES DE PODER -->
+      <div class="rc-stats-grid" style="margin-top: 1rem;">
+        <div class="rc-stat-box">
+          <span class="rc-stat-label">⚡ Poder Total Actual</span>
+          <span class="rc-stat-value highlight-total" id="rcStatTotalPower">-</span>
+        </div>
+        <div class="rc-stat-box optimal-highlight">
+          <span class="rc-stat-label">🚀 Poder Total Optimizado</span>
+          <span class="rc-stat-value highlight-optimal" id="rcStatOptimalTotalPower">-</span>
+          <span class="rc-stat-subgain" id="rcStatOptimalSubgain">+0 Eh/s</span>
+        </div>
+        <div class="rc-stat-box">
+          <span class="rc-stat-label">⛏️ Poder Mineros (Base)</span>
+          <span class="rc-stat-value" id="rcStatRawMiners">-</span>
+        </div>
+        <div class="rc-stat-box">
+          <span class="rc-stat-label">🎯 Bonus Colección</span>
+          <span class="rc-stat-value highlight-bonus" id="rcStatBonusPercent">-</span>
+        </div>
+        <div class="rc-stat-box">
+          <span class="rc-stat-label">📦 Poder por Racks Actual</span>
+          <span class="rc-stat-value highlight-rack" id="rcStatRackBonusPower">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANNER DE DIAGNÓSTICO DE OPTIMIZACIÓN (DESTACADO ESTILO MINARYGANAR) -->
+    <section class="rc-optimizer-banner">
+      <div class="rc-opt-header">
+        <div class="rc-opt-title">
+          <span>🎯 Diagnóstico de Optimización de Racks</span>
+        </div>
+        <span class="rc-opt-pill" id="rcOptSwapsCount">Analizando...</span>
+      </div>
+
+      <div class="rc-opt-grid">
+        <div class="rc-opt-col">
+          <div class="rc-opt-sublabel">Poder en Racks Actual</div>
+          <div class="rc-opt-bigval" id="rcOptCurrentRack">-</div>
+        </div>
+        <div class="rc-opt-col">
+          <div class="rc-opt-sublabel">Poder en Racks Optimizado</div>
+          <div class="rc-opt-bigval" id="rcOptOptimalRack">-</div>
+        </div>
+        <div class="rc-opt-col">
+          <div class="rc-opt-sublabel">Ganancia en Racks</div>
+          <div class="rc-opt-bigval gain" id="rcOptGainRack">-</div>
+        </div>
+        <div class="rc-opt-col">
+          <div class="rc-opt-sublabel">Ganancia Real con Bonus</div>
+          <div class="rc-opt-bigval gain" id="rcOptGainTotal">-</div>
+        </div>
+      </div>
+
+      <div class="rc-opt-notice" id="rcOptNotice">
+        💡 <strong>Estrategia Combinatoria:</strong> Se evalúa el poder total real (poder base + bonus único de colección + bonus de rack), buscando tanto colocar mineros fuertes en racks de mayor bonus como combinaciones donde usar racks de mayor capacidad (ej. 8 celdas con menor %) permite meter más mineros para superar a racks pequeños de mayor bonus.
+      </div>
+    </section>
+
+    <!-- VISTAS / SUBPESTAÑAS DE ROLLERCOIN -->
+    <section class="card">
+      <div class="rc-subtabs-nav">
+        <button type="button" class="rc-subtab-btn active" data-subtab="swaps">
+          🔄 Plan de Movimientos
+        </button>
+        <button type="button" class="rc-subtab-btn" data-subtab="configs">
+          🏆 Mejores Configuraciones
+        </button>
+        <button type="button" class="rc-subtab-btn" data-subtab="rooms">
+          🏢 Simulador de Salas
+        </button>
+        <button type="button" class="rc-subtab-btn" data-subtab="history">
+          📚 Historial (Mineros y Racks)
+        </button>
+        <button type="button" class="rc-subtab-btn" data-subtab="miners">
+          📊 Inventario en Sala
+        </button>
+        <button type="button" class="rc-subtab-btn" data-subtab="calculator">
+          🧮 Simular Adquisición
+        </button>
+      </div>
+
+      <!-- SUBTAB 1: PLAN DE MOVIMIENTOS -->
+      <div id="rcPane_swaps" class="rc-subtab-pane">
+        <div id="rcRackSwapsBox" style="display: none; margin-bottom: 1rem;"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.85rem; font-size: 0.84rem; color: var(--text-muted);">
+          <span>Mueve los siguientes mineros para obtener la ganancia máxima de poder:</span>
+          <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--text-secondary);">
+            <input type="checkbox" id="chkShowAllMoves" />
+            <span>Mostrar también reubicaciones / retiros</span>
+          </label>
+        </div>
+        <div id="rcSwapsList" class="swaps-list"></div>
+      </div>
+
+      <!-- SUBTAB 2: MEJORES CONFIGURACIONES POSIBLES -->
+      <div id="rcPane_configs" class="rc-subtab-pane" style="display: none;">
+        <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 0.9rem;">
+          Comparativa de las mejores combinaciones encontradas entre tus racks (6 vs 8 celdas, bonus vs capacidad) y mineros (sala + almacén + historial):
+        </div>
+        <div id="rcConfigsList" class="configs-grid"></div>
+      </div>
+
+      <!-- SUBTAB 3: SIMULADOR VISUAL DE SALAS -->
+      <div id="rcPane_rooms" class="rc-subtab-pane" style="display: none;">
+        <!-- Selector de Modo: Actual vs Optimizado -->
+        <div class="room-view-controls">
+          <div class="room-mode-group">
+            <button type="button" class="room-mode-btn active" data-mode="current" id="btnModeCurrent">
+              📍 Tal Cual Lo Tengo (Actual)
+            </button>
+            <button type="button" class="room-mode-btn" data-mode="optimized" id="btnModeOptimized">
+              ✨ Configuración Óptima
+            </button>
+          </div>
+          <div id="roomGainBanner" class="room-gain-pill" style="display: none;">
+            Ganancia en esta sala: <strong id="roomGainVal">+0 Ph/s</strong>
+          </div>
+        </div>
+
+        <div id="rcRoomSelector" class="room-selector-bar"></div>
+        <div id="rcRoomRacksGrid" class="room-racks-grid"></div>
+      </div>
+
+      <!-- SUBTAB 4: HISTORIAL DE MINEROS Y RACKS -->
+      <div id="rcPane_history" class="rc-subtab-pane" style="display: none;">
+        <div id="rcHistorySummary" class="history-summary-bar"></div>
+
+        <div class="history-add-grid">
+          <form id="rcAddRackForm" class="history-add-card">
+            <div class="history-add-title">➕ Agregar Rack al Historial / Simulación</div>
+            <div class="history-add-fields">
+              <input type="text" id="histRackName" placeholder="Nombre (ej. Rack 8 Negro)" />
+              <select id="histRackHeight">
+                <option value="4">8 celdas (4 estantes)</option>
+                <option value="3">6 celdas (3 estantes)</option>
+                <option value="2">4 celdas (2 estantes)</option>
+                <option value="5">10 celdas (5 estantes)</option>
+              </select>
+              <input type="number" id="histRackBonus" placeholder="Bonus %" min="0" step="0.1" value="2" />
+              <button type="submit" class="btn-primary btn-sm">Agregar Rack</button>
+            </div>
+          </form>
+
+          <form id="rcAddMinerForm" class="history-add-card">
+            <div class="history-add-title">➕ Agregar Minero al Historial / Simulación</div>
+            <div class="history-add-fields">
+              <input type="text" id="histMinerName" placeholder="Nombre del minero" />
+              <div style="display: flex; gap: 0.35rem;">
+                <input type="number" id="histMinerPower" placeholder="Poder" min="0" step="any" value="500" />
+                <select id="histMinerUnit" style="width: 78px;">
+                  <option value="Th" selected>Th/s</option>
+                  <option value="Ph">Ph/s</option>
+                  <option value="Gh">Gh/s</option>
+                </select>
+              </div>
+              <select id="histMinerWidth">
+                <option value="2">2 celdas</option>
+                <option value="1">1 celda</option>
+              </select>
+              <input type="number" id="histMinerBonus" placeholder="Bonus %" min="0" step="0.01" value="0" />
+              <button type="submit" class="btn-primary btn-sm">Agregar Minero</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="history-toolbar">
+          <input type="text" id="rcHistorySearch" placeholder="Buscar en historial por nombre..." style="max-width: 280px;" />
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" id="btnClearOldHistory" class="btn-danger-outline btn-sm">🧹 Limpiar solo historial antiguo</button>
+            <button type="button" id="btnRecalcFromHistory" class="btn-primary btn-sm">🔄 Recalcular Optimización</button>
+          </div>
+        </div>
+
+        <div class="history-tables-split">
+          <div>
+            <h4 class="history-section-h">🗄️ Racks Conocidos (<span id="histRacksCount">0</span>)</h4>
+            <div class="rc-miners-table-wrap" style="max-height: 320px;">
+              <table class="rc-table">
+                <thead>
+                  <tr>
+                    <th>Usar</th>
+                    <th>Rack</th>
+                    <th>Celdas</th>
+                    <th>Bonus</th>
+                    <th>Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="rcHistRacksBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 class="history-section-h">⛏️ Mineros Conocidos (<span id="histMinersCount">0</span>)</h4>
+            <div class="rc-miners-table-wrap" style="max-height: 320px;">
+              <table class="rc-table">
+                <thead>
+                  <tr>
+                    <th>Usar</th>
+                    <th>Minero</th>
+                    <th>Celdas</th>
+                    <th>Poder</th>
+                    <th>Bonus</th>
+                    <th>Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="rcHistMinersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="rcSnapshotsBox" style="margin-top: 1rem;"></div>
+      </div>
+
+      <!-- SUBTAB 5: INVENTARIO DE MINEROS -->
+      <div id="rcPane_miners" class="rc-subtab-pane" style="display: none;">
+        <div style="margin-bottom: 0.85rem;">
+          <input
+            type="text"
+            id="rcMinerSearchInput"
+            placeholder="Buscar minero por nombre o por estante..."
+            style="max-width: 320px;"
+          />
+        </div>
+        <div class="rc-miners-table-wrap">
+          <table class="rc-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Minero</th>
+                <th>Tamaño</th>
+                <th>Poder Base</th>
+                <th>Bonus %</th>
+                <th>Estante Actual</th>
+                <th>Bonus Estante</th>
+              </tr>
+            </thead>
+            <tbody id="rcMinersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUBTAB 6: CALCULADORA DE ADQUISICIÓN / NUEVO MINERO -->
+      <div id="rcPane_calculator" class="rc-subtab-pane" style="display: none;">
+        <div class="acq-calc-card">
+          <h3 style="font-size: 1.05rem; font-weight: 700;">Simular compra de un nuevo minero o evento</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Ingresa el poder del minero que piensas comprar en el marketplace para ver cuánto aumentará tu poder total (fórmula exacta de RollerCoin) y en qué estante te conviene colocarlo.</p>
+
+          <div class="acq-inputs-grid">
+            <div>
+              <label class="field-label">Poder del Minero</label>
+              <div style="display: flex; gap: 0.4rem;">
+                <input type="number" id="acqPowerInput" value="500" min="0" step="any" />
+                <select id="acqUnitSelect" style="width: 80px;">
+                  <option value="Th" selected>Th/s</option>
+                  <option value="Ph">Ph/s</option>
+                  <option value="Eh">Eh/s</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Bonus de Colección % (0 si ya tienes ese modelo)</label>
+              <input type="number" id="acqBonusInput" value="1.5" min="0" step="0.01" />
+            </div>
+            <div>
+              <label class="field-label">Tamaño en Rack</label>
+              <select id="acqWidthSelect">
+                <option value="2" selected>2 celdas</option>
+                <option value="1">1 celda</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="acq-results-box">
+            <div>
+              <div class="rc-opt-sublabel">Estante Recomendado</div>
+              <div style="font-weight: 700; color: var(--primary);" id="acqResultBestRack">-</div>
+            </div>
+            <div>
+              <div class="rc-opt-sublabel">Ganancia en Racks</div>
+              <div style="font-weight: 800; font-family: var(--font-mono); color: var(--success);" id="acqResultRackGain">-</div>
+            </div>
+            <div>
+              <div class="rc-opt-sublabel">Ganancia Real Total</div>
+              <div style="font-weight: 800; font-family: var(--font-mono); color: #38bdf8;" id="acqResultTotalGain">-</div>
+            </div>
+            <div>
+              <div class="rc-opt-sublabel">Nuevo Poder de Cuenta</div>
+              <div style="font-weight: 800; font-family: var(--font-mono); color: var(--text-main);" id="acqResultNewTotal">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================================
+       MODALES
+       ======================================================================== -->
+  <!-- MODAL 1: VISOR DE CORREO RECIBIDO -->
+  <div id="emailViewerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header-lg">
+        <div style="display: flex; justify-content: space-between; align-items: start; gap: 0.75rem;">
+          <h2 id="viewerSubject" style="font-size: 1.15rem; font-weight: 700;">(Sin asunto)</h2>
+          <div style="display: flex; gap: 0.45rem; flex-shrink: 0;">
+            <button type="button" id="btnDeleteViewerMsg" class="btn-danger-outline btn-sm">
+              🗑️ Eliminar
+            </button>
+            <button type="button" id="btnCloseViewerModal" class="btn-outline btn-sm">
+              Cerrar ✕
+            </button>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: center; font-size: 0.82rem; color: var(--text-muted);">
+          <span><strong>De:</strong> <span id="viewerFrom">-</span></span>
+          <span><strong>Para:</strong> <span id="viewerTo" class="inbox-to-pill">-</span></span>
+          <span><strong>Fecha:</strong> <span id="viewerDate">-</span></span>
+        </div>
+        <div id="viewerCodeBox" class="code-banner" style="display: none; margin-top: 0.35rem;">
+          <div>
+            <div class="code-banner-label">🔑 Código detectado</div>
+            <div class="code-banner-value" id="viewerCodeValue">------</div>
+          </div>
+          <button type="button" id="btnCopyViewerCode" class="btn-primary">📋 Copiar código</button>
+        </div>
+      </div>
+      <div class="modal-body-lg" id="viewerBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONFIRMACIÓN CORREO REPETIDO -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <div class="modal-title">¿Estás seguro que quieres copiarlo?</div>
+      <div class="modal-body">
+        Este correo ya está marcado como <strong>usado</strong>:
+        <div id="modalEmailText" class="modal-email-highlight"></div>
+        <div id="modalUsedMeta" class="modal-meta"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btnModalCancel" class="btn-outline">Cancelar</button>
+        <button type="button" id="btnModalConfirm" class="btn-primary">Sí, copiar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SINCRONIZACIÓN DE ALMACÉN DE ROLLERCOIN (1 CLIC) -->
+  <div id="storageModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2 style="font-size: 1.2rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+          <span>📦</span> Sincronizar Almacén / Mineros No Colocados
+        </h2>
+        <button type="button" id="btnCloseStorageModal" class="btn-outline btn-sm">Cerrar ✕</button>
+      </div>
+
+      <div style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1.15rem;">
+        Como tu sesión está abierta en otra pestaña de <strong>RollerCoin</strong>, copia este script automático y pégalo en la consola de esa pestaña. El script leerá tus mineros guardados en el almacén y los enviará a tu optimizador en 1 segundo.
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+            📜 Script Automático para la Consola (F12)
+          </span>
+          <button type="button" id="btnCopyStorageScript" class="btn-primary btn-sm">
+            📋 Copiar Script
+          </button>
+        </div>
+        <textarea
+          id="storageScriptCode"
+          readonly
+          style="width: 100%; height: 110px; font-family: var(--font-mono); font-size: 0.78rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.6rem; color: var(--primary); resize: none;"
+        ></textarea>
+      </div>
+
+      <div style="background: var(--bg-card); border-radius: var(--radius-md); padding: 0.85rem 1rem; border: 1px solid var(--border-color); margin-bottom: 1rem;">
+        <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 0.4rem;">Pasos súper sencillos:</div>
+        <ol style="margin-left: 1.25rem; font-size: 0.84rem; color: var(--text-muted); line-height: 1.6;">
+          <li>Haz clic arriba en <strong>📋 Copiar Script</strong>.</li>
+          <li>Ve a tu pestaña abierta de <strong>RollerCoin</strong>.</li>
+          <li>Presiona la tecla <strong>F12</strong> en tu teclado y selecciona la pestaña <strong>Console (Consola)</strong>.</li>
+          <li>Pega con <strong>Ctrl + V</strong> y presiona <strong>Enter</strong>. ¡Verás un aviso emergente confirmando cuántos mineros se sincronizaron!</li>
+        </ol>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; border-top: 1px solid var(--border-color); padding-top: 0.85rem;">
+        <div style="font-size: 0.86rem; color: var(--text-main);">
+          Estado actual: <strong id="storageSyncStatus" style="color: var(--warning);">0 mineros en almacén</strong>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" id="btnClearStorage" class="btn-danger-outline btn-sm">
+            🗑️ Limpiar Almacén
+          </button>
+          <button type="button" id="btnReloadOptimization" class="btn-primary btn-sm">
+            🔄 Recalcular Optimización
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: AJUSTES MÓVILES (NOTIFICACIONES, GMAIL IMAP Y ACTUALIZACIONES OTA) -->
+  <div id="mobileSettingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 800;">⚙️ Ajustes · Auto Roller</h2>
+        <button type="button" id="btnCloseMobileSettings" class="btn-outline btn-sm">Cerrar ✕</button>
+      </div>
+
+      <!-- 1. Notificaciones en bandeja del teléfono -->
+      <div class="settings-section">
+        <div class="settings-section-head">
+          <h3>🔔 Notificaciones en bandeja del teléfono</h3>
+          <span id="mobileNotifBadge" class="badge">Activo</span>
+        </div>
+        <p class="settings-desc">
+          Mantiene un monitor en segundo plano leyendo tu correo Gmail y muestra una notificación con el botón <strong>Copiar código</strong> directamente en la barra del teléfono al llegar cada correo.
+        </p>
+        <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.75rem; cursor: pointer;">
+          <input type="checkbox" id="chkBgMonitor" checked />
+          <span>Monitor Gmail en segundo plano (24/7)</span>
+        </label>
+        <div class="settings-actions">
+          <button type="button" id="btnRequestNotifPerm" class="btn-primary btn-sm" style="display: none;">
+            ✅ Conceder permiso notificaciones
+          </button>
+          <button type="button" id="btnTestNotif" class="btn-outline btn-sm">
+            🔔 Probar notificación (Copiar)
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Cuenta Gmail IMAP ligada -->
+      <div class="settings-section">
+        <div class="settings-section-head">
+          <h3>📧 Cuenta Gmail IMAP ligada</h3>
+        </div>
+        <p class="settings-desc">
+          Ya viene preconfigurada con tu cuenta local. Solo edítala si cambias de correo o de contraseña de aplicación.
+        </p>
+        <div class="settings-field">
+          <label for="cfgGmailUser">Correo Gmail</label>
+          <input type="text" id="cfgGmailUser" placeholder="rene1rollercoin1cuentas@gmail.com" />
+        </div>
+        <div class="settings-field">
+          <label for="cfgGmailPass">Nueva contraseña de aplicación (dejar vacío para conservar la actual)</label>
+          <input type="password" id="cfgGmailPass" placeholder="xxxx xxxx xxxx xxxx" />
+        </div>
+        <div class="settings-field">
+          <label for="cfgRefreshSeconds">Frecuencia de chequeo (segundos)</label>
+          <select id="cfgRefreshSeconds">
+            <option value="10">Cada 10 segundos</option>
+            <option value="15" selected>Cada 15 segundos</option>
+            <option value="30">Cada 30 segundos</option>
+            <option value="60">Cada 60 segundos</option>
+          </select>
+        </div>
+        <button type="button" id="btnSaveGmailConfig" class="btn-primary btn-sm" style="width: 100%;">
+          💾 Guardar configuración Gmail
+        </button>
+      </div>
+
+      <!-- 3. Actualizaciones sin reinstalar (GitLab / GitHub OTA) -->
+      <div class="settings-section">
+        <div class="settings-section-head">
+          <h3>🚀 Actualizaciones sin reinstalar (OTA)</h3>
+          <span id="otaVersionBadge" class="badge">v1.0.0</span>
+        </div>
+        <p class="settings-desc">
+          Pega la URL HTTPS de tu archivo <code>update.json</code> en GitLab o GitHub para recibir nuevas versiones sin volver a instalar el APK.
+        </p>
+        <div class="settings-field">
+          <label for="otaUrlInput">URL HTTPS de update.json (GitHub / GitLab)</label>
+          <input type="text" id="otaUrlInput" placeholder="https://raw.githubusercontent.com/ReneMolina10/roller-app/main/release/update.json" />
+        </div>
+        <div class="settings-actions">
+          <button type="button" id="btnSaveOtaUrl" class="btn-outline btn-sm">Guardar URL</button>
+          <button type="button" id="btnCheckOta" class="btn-primary btn-sm">Buscar actualización</button>
+        </div>
+        <div id="otaResultBox" class="ota-result-box" style="display: none;">
+          <div id="otaResultText"></div>
+          <button type="button" id="btnApplyOta" class="btn-primary btn-sm" style="display: none; width: 100%; margin-top: 0.5rem;">
+            ⬇️ Descargar y aplicar ahora
+          </button>
+        </div>
+        <button type="button" id="btnResetOta" class="btn-danger-outline btn-sm" style="display: none; width: 100%; margin-top: 0.6rem;">
+          ↺ Restaurar versión base del APK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- MÓDULOS JAVASCRIPT -->
+  <script src="js/android-bridge.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/inbox.js"></script>
+  <script src="js/rollercoin.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

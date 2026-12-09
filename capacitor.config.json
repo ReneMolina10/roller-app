@@ -1,0 +1,12 @@
+{
+  "appId": "com.autoroller.account",
+  "appName": "Auto Roller",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0f172a",
+    "allowMixedContent": false
+  }
+}

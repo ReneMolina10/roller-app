@@ -1,0 +1,22 @@
+{
+  "name": "auto-roller-account",
+  "version": "1.0.0",
+  "description": "App Android y web para generador de correos, bandeja Gmail IMAP con notificaciones y RollerCoin Optimizer",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build-android.js",
+    "release:ota": "node scripts/release-ota.js",
+    "android:add": "npm run build && npx cap add android",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

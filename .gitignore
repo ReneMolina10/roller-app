@@ -1,0 +1,16 @@
+.env
+data/
+node_modules/
+www/
+AutoRoller.apk
+scratch/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/seed-database.json
+android/app/src/main/java/com/autoroller/account/LocalDefaults.java
+*.log
+.DS_Store
+Thumbs.db
