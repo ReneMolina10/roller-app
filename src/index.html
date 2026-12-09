@@ -27,59 +27,80 @@
        BARRA DE NAVEGACIÓN SUPERIOR ENTRE MÓDULOS
        ======================================================================== -->
   <header class="app-header">
-    <div class="header-brand">
-      <img src="assets/icon.png" alt="Auto Roller" style="width: 30px; height: 30px; border-radius: 8px; object-fit: cover;" />
-      <span class="brand-title">Auto Roller</span>
+    <div class="header-top-row">
+      <div class="header-brand">
+        <img src="assets/icon.png" alt="Auto Roller" class="brand-logo-img" />
+        <div class="brand-text-wrap">
+          <span class="brand-title">Auto Roller</span>
+          <span class="brand-sub">Gmail IMAP · RollerCoin</span>
+        </div>
+      </div>
+
+      <div class="header-icon-actions">
+        <button type="button" id="themeToggle" class="hdr-icon-btn" aria-label="Cambiar tema" title="Cambiar tema">
+          ☀️
+        </button>
+        <button type="button" id="btnOpenMobileSettings" class="hdr-icon-btn" aria-label="Ajustes" title="Notificaciones, Gmail y Actualizaciones OTA">
+          ⚙️
+        </button>
+      </div>
     </div>
 
-    <nav class="main-nav-tabs">
-      <button type="button" class="main-tab-btn active" data-tab="emails">
-        📧 Correos & Gmail
+    <nav class="main-nav-tabs" aria-label="Secciones principales">
+      <button type="button" class="main-tab-btn active" data-tab="generator">
+        📧 Generador
+      </button>
+      <button type="button" class="main-tab-btn" data-tab="inbox">
+        📬 Bandeja
       </button>
       <button type="button" class="main-tab-btn" data-tab="rollercoin">
-        🐹 RollerCoin Optimizer
+        🐹 RollerCoin
       </button>
     </nav>
-
-    <div class="header-badges">
-      <button type="button" id="btnOpenMobileSettings" class="btn-outline btn-sm" title="Notificaciones, Gmail y Actualizaciones OTA">
-        ⚙️ Ajustes
-      </button>
-      <button type="button" id="themeToggle" class="btn-outline btn-sm" title="Cambiar tema">
-        ☀️ Claro
-      </button>
-    </div>
   </header>
 
   <!-- ========================================================================
-       MÓDULO 1: GENERADOR DE CORREOS & BANDEJA GMAIL (EXISTENTE)
+       MÓDULO 1: GENERADOR DE CORREOS & BANDEJA GMAIL
        ======================================================================== -->
   <div id="moduleEmails" class="app-module app-layout">
-    <!-- COLUMNA IZQUIERDA (COL 6): GENERADOR SIMPLIFICADO -->
-    <div class="col-6">
+    <!-- PESTAÑA 1 / COLUMNA IZQUIERDA: GENERADOR DE CORREOS -->
+    <div id="colGenerator" class="col-6">
       <section class="card">
-        <div class="header-top">
-          <h1>⚡ Generador de Correos</h1>
-          <div class="header-badges">
-            <button type="button" id="btnExportDb" class="btn-outline btn-sm" title="Descargar copia de seguridad de los correos usados">
-              💾 Exportar BD
-            </button>
-            <label class="btn-outline btn-sm" style="cursor: pointer; margin: 0; display: inline-flex; align-items: center;" title="Importar archivo JSON de tu compañero y combinarlo sin borrar nada">
-              📥 Importar BD
-              <input type="file" id="inputImportDb" accept=".json" style="display: none;" />
-            </label>
-            <button type="button" id="btnResetRecord" class="btn-danger-outline btn-sm" title="Reiniciar conteo de usados">
-              Reiniciar usados
-            </button>
+        <div class="next-email-box" id="nextEmailCard">
+          <div class="next-email-info">
+            <div class="next-email-label">Siguiente correo disponible</div>
+            <div class="next-email-value" id="nextEmailValue">-</div>
+            <div class="next-email-meta" id="nextEmailMeta">-</div>
           </div>
+          <button type="button" id="btnCopyNext" class="btn-primary btn-hero-copy">
+            📋 Copiar siguiente
+          </button>
         </div>
 
-        <form id="calcForm" class="input-group">
+        <div class="summary-strip">
+          <div class="summary-metrics">
+            <div class="metric-card">
+              <span class="metric-lbl">Usados</span>
+              <strong id="statUsed" class="used-num">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-lbl">Disponibles</span>
+              <strong id="statAvailable">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-lbl">Total</span>
+              <strong id="statTotal" class="total-num">0</strong>
+            </div>
+          </div>
+          <div id="dbRecordsList" class="db-records-list"></div>
+        </div>
+
+        <form id="calcForm" class="input-group calc-form-row">
           <div class="input-wrapper">
             <input
               type="text"
               id="emailInput"
-              placeholder="Ejemplo: rene1rollercoin1cuentas@gmail.com"
+              placeholder="rene1rollercoin1cuentas@gmail.com"
               value="rene1rollercoin1cuentas@gmail.com"
               autocomplete="off"
             />
@@ -88,26 +109,6 @@
         </form>
 
         <div id="errorBox" class="error-msg"></div>
-
-        <div class="summary-strip">
-          <div class="summary-metrics">
-            <span class="metric-item">Usados: <strong id="statUsed" class="used-num">0</strong></span>
-            <span class="metric-item">Disponibles: <strong id="statAvailable">0</strong></span>
-            <span class="metric-item">Total: <strong id="statTotal" class="total-num">0</strong></span>
-          </div>
-          <div id="dbRecordsList" class="db-records-list"></div>
-        </div>
-
-        <div class="next-email-box" id="nextEmailCard">
-          <div>
-            <div class="next-email-label">Siguiente correo disponible</div>
-            <div class="next-email-value" id="nextEmailValue">-</div>
-            <div class="next-email-meta" id="nextEmailMeta">-</div>
-          </div>
-          <button type="button" id="btnCopyNext" class="btn-primary">
-            📋 Copiar siguiente
-          </button>
-        </div>
 
         <div class="list-toolbar">
           <input
@@ -128,28 +129,42 @@
           <span class="pagination-info" id="paginationInfo">Página 1</span>
           <div class="pagination-controls" id="paginationControls"></div>
         </div>
+
+        <div class="card-footer-tools">
+          <button type="button" id="btnExportDb" class="btn-outline btn-sm" title="Descargar copia de seguridad">
+            💾 Exportar
+          </button>
+          <label class="btn-outline btn-sm file-btn-label" title="Importar y combinar archivo JSON">
+            📥 Importar
+            <input type="file" id="inputImportDb" accept=".json" style="display: none;" />
+          </label>
+          <button type="button" id="btnResetRecord" class="btn-danger-outline btn-sm" title="Reiniciar conteo de usados">
+            ↺ Reiniciar
+          </button>
+        </div>
       </section>
     </div>
 
-    <!-- COLUMNA DERECHA (COL 6): BANDEJA DE ENTRADA GMAIL -->
-    <div class="col-6">
+    <!-- PESTAÑA 2 / COLUMNA DERECHA: BANDEJA DE ENTRADA GMAIL -->
+    <div id="colInbox" class="col-6">
       <section class="card">
-        <div class="header-top">
-          <div>
-            <h1>📬 Bandeja de Entrada Gmail</h1>
-            <div id="inboxAccountLabel" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.15rem;">
-              Cuenta (.env): cargando...
+        <div class="inbox-head-clean">
+          <div class="inbox-head-info">
+            <h1>📬 Bandeja Gmail</h1>
+            <div id="inboxAccountLabel" class="inbox-account-sub">
+              Cuenta: cargando...
             </div>
           </div>
-          <div class="header-badges">
-            <span class="badge" id="inboxStatusBadge">Conectando...</span>
-            <button type="button" id="btnSyncInboxUsed" class="btn-outline btn-sm" title="Escanear toda la bandeja de Gmail y marcar automáticamente como usados los correos que ya llegaron">
-              ⚡ Sync Usados con Gmail
-            </button>
-            <button type="button" id="btnFetchInbox" class="btn-primary btn-sm">
-              🔄 Actualizar
-            </button>
-          </div>
+          <span class="badge" id="inboxStatusBadge">Conectando...</span>
+        </div>
+
+        <div class="inbox-quick-actions">
+          <button type="button" id="btnFetchInbox" class="btn-primary btn-sm">
+            🔄 Actualizar
+          </button>
+          <button type="button" id="btnSyncInboxUsed" class="btn-outline btn-sm" title="Marcar automáticamente como usados los correos que ya llegaron">
+            ⚡ Sync Usados
+          </button>
         </div>
 
         <div id="inboxErrorBox" class="error-msg"></div>
@@ -234,7 +249,7 @@
       <!-- TARJETA DEL USUARIO -->
       <div class="rc-user-card" style="margin-top: 1rem;">
         <div class="rc-user-info">
-          <img id="rcAvatarImg" class="rc-avatar" src="/api/rollercoin/avatar" alt="Avatar" />
+          <img id="rcAvatarImg" class="rc-avatar" src="assets/icon.png" alt="Avatar" />
           <div>
             <div class="rc-user-name">
               <span id="rcUserName">Cargando...</span>
@@ -748,6 +763,8 @@
   <div id="toast" class="toast"></div>
 
   <!-- MÓDULOS JAVASCRIPT -->
+  <script src="js/rollercoin-optimizer-web.js"></script>
+  <script src="js/rollercoin-android.js"></script>
   <script src="js/android-bridge.js"></script>
   <script src="js/config.js"></script>
   <script src="js/db.js"></script>

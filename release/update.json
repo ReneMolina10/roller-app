@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
-  "notes": "Icono navideno RollerCoin y scroll corregido en Ajustes",
-  "bundleUrl": "https://raw.githubusercontent.com/ReneMolina10/roller-app/main/release/bundle-1.0.1.zip",
-  "sha256": "5c742f9aa6383837a0b2b1f23fe6b8906e7b6fcdb4b3fbff71850d22ffb3f1de",
-  "publishedAt": "2026-12-09T04:47:28.705Z"
+  "version": "1.0.2",
+  "notes": "Diseno movil ordenado en 3 pestanas y RollerCoin Optimizer nativo en Android",
+  "bundleUrl": "https://raw.githubusercontent.com/ReneMolina10/roller-app/main/release/bundle-1.0.2.zip",
+  "sha256": "49000bc9e552ba6e55ed7595591f042c554e608935fc7b3b82f15ea423695e3f",
+  "publishedAt": "2026-12-09T04:54:33.376Z"
 }

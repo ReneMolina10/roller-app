@@ -1,6 +1,6 @@
 {
   "name": "auto-roller-account",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "App Android y web para generador de correos, bandeja Gmail IMAP con notificaciones y RollerCoin Optimizer",
   "main": "server.js",
   "private": true,

@@ -1,25 +1,26 @@
 /* ==========================================================================
-   AJUSTES MÓVILES ANDROID, BANNER OTA Y MODAL DE CONFIGURACIÓN
+   DISEÑO MÓVIL MODERNO Y ORDENADO PARA AUTO ROLLER (ANDROID + DESKTOP)
    ========================================================================== */
 
 body {
-  padding-top: calc(0.9rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* Banner global de actualización OTA */
 .ota-banner {
   position: sticky;
   top: 0;
   z-index: 950;
   max-width: var(--max-width-app);
-  margin: 0 auto 0.85rem;
+  margin: 0 auto 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.7rem 0.95rem;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(14, 165, 233, 0.22));
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(14, 165, 233, 0.22));
   border: 1px solid rgba(56, 189, 248, 0.5);
   backdrop-filter: blur(10px);
 }
@@ -32,18 +33,305 @@ body {
 }
 
 .ota-banner-info strong {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: #eff6ff;
 }
 
 .ota-banner-sub {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: #bae6fd;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Cabecera ordenada en 2 bloques limpios (marca+iconos / pestañas) */
+.app-header {
+  max-width: var(--max-width-app);
+  margin: 0 auto 0.95rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.7rem !important;
+  padding: 0.8rem 0.95rem !important;
+  border-radius: 18px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.brand-logo-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  flex-shrink: 0;
+}
+
+.brand-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.header-icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.hdr-icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0 !important;
+  border-radius: 11px !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-main) !important;
+  font-size: 1.05rem !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+.hdr-icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Pestañas principales tipo segmented control */
+.main-nav-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.35rem !important;
+  width: 100% !important;
+  padding: 0.28rem !important;
+  border-radius: 13px !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.main-tab-btn {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 0.4rem 0.5rem !important;
+  border-radius: 10px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+}
+
+.main-tab-btn.active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+}
+
+/* Tarjeta Hero: Siguiente correo disponible */
+.next-email-box {
+  margin-top: 0 !important;
+  margin-bottom: 0.85rem;
+  padding: 1rem !important;
+  border-radius: 16px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 0.75rem !important;
+}
+
+.next-email-value {
+  font-size: 0.98rem !important;
+  line-height: 1.35;
+}
+
+.btn-hero-copy {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.94rem !important;
+  border-radius: 12px !important;
+}
+
+/* Métricas en 3 mini-tarjetas ordenadas */
+.summary-strip {
+  margin-top: 0 !important;
+  margin-bottom: 0.85rem;
+  padding: 0.7rem !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.65rem !important;
+}
+
+.summary-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.5rem !important;
+  width: 100%;
+}
+
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  padding: 0.55rem 0.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-lbl {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.metric-card strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.calc-form-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0.5rem !important;
+  margin-bottom: 0.65rem;
+}
+
+.calc-form-row .input-wrapper {
+  min-width: 0 !important;
+  flex: 1;
+}
+
+.calc-form-row button {
+  flex-shrink: 0;
+  padding: 0.6rem 0.9rem !important;
+}
+
+.list-toolbar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0.45rem !important;
+  margin-top: 0.6rem !important;
+  margin-bottom: 0.65rem !important;
+}
+
+.list-toolbar input[type="text"] {
+  min-width: 0 !important;
+  flex: 1;
+}
+
+.list-toolbar select {
+  width: 116px !important;
+  flex-shrink: 0;
+}
+
+.card-footer-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.card-footer-tools button,
+.file-btn-label {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Bandeja Gmail limpia */
+.inbox-head-clean {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.inbox-head-info {
+  min-width: 0;
+}
+
+.inbox-head-info h1 {
+  font-size: 1.08rem;
+  margin: 0;
+}
+
+.inbox-account-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.inbox-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.inbox-quick-actions button {
+  width: 100%;
+  min-height: 40px;
+}
+
+.code-banner {
+  border-radius: 14px !important;
+  padding: 0.9rem !important;
+  margin-bottom: 0.8rem !important;
+}
+
+.inbox-toolbar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  margin-bottom: 0.55rem !important;
+}
+
+.inbox-toolbar input {
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+/* Modal de Ajustes con scroll fluido */
 .mobile-settings-card {
   max-width: 520px !important;
   max-height: 88dvh !important;
@@ -82,7 +370,7 @@ body {
 .settings-section {
   background: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   padding: 0.95rem;
   margin-bottom: 0.85rem;
 }
@@ -96,7 +384,7 @@ body {
 }
 
 .settings-section-head h3 {
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   font-weight: 700;
 }
 
@@ -138,54 +426,106 @@ body {
   font-size: 0.82rem;
 }
 
-@media (max-width: 720px) {
+/* ==========================================================================
+   PULIDO ESPECÍFICO PARA PANTALLAS DE TELÉFONO (<= 760px)
+   ========================================================================== */
+@media (max-width: 760px) {
   body {
-    padding-left: 0.6rem;
-    padding-right: 0.6rem;
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
   }
 
   .card {
-    padding: 0.95rem;
-    border-radius: 14px;
+    padding: 0.95rem !important;
+    border-radius: 16px !important;
   }
 
-  .app-header {
-    padding: 0.65rem 0.75rem !important;
-    gap: 0.5rem !important;
-    flex-wrap: wrap;
+  .code-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
   }
 
-  .main-nav-tabs {
+  .code-banner button {
     width: 100%;
-    order: 3;
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.4rem;
+    min-height: 42px;
   }
 
-  .main-tab-btn {
-    padding: 0.5rem 0.55rem !important;
-    font-size: 0.8rem !important;
+  .email-list,
+  .inbox-list {
+    max-height: 54vh;
+    border-radius: 12px;
+  }
+
+  /* RollerCoin ordenado en móvil */
+  .rc-profile-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.55rem !important;
+  }
+
+  .rc-profile-bar .rc-input-wrap {
+    width: 100% !important;
+  }
+
+  .rc-profile-bar button,
+  .rc-history-toggle {
+    width: 100%;
     justify-content: center;
   }
 
-  .header-badges {
-    flex-wrap: wrap;
+  .rc-stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.55rem !important;
   }
 
-  .next-email-box,
-  .code-banner {
+  .rc-stat-box.optimal-highlight {
+    grid-column: 1 / -1;
+  }
+
+  .rc-opt-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+  }
+
+  .rc-subtabs-nav {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+    scrollbar-width: none;
+  }
+
+  .rc-subtabs-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rc-subtab-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 0.8rem !important;
+    padding: 0.48rem 0.78rem !important;
+  }
+
+  .history-add-grid,
+  .history-tables-split,
+  .acq-inputs-grid,
+  .acq-results-box {
+    grid-template-columns: 1fr !important;
+  }
+
+  .rc-miners-table-wrap {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pagination-bar {
     flex-direction: column;
-    align-items: stretch !important;
-  }
-
-  .next-email-box button,
-  .code-banner button {
-    width: 100%;
-  }
-
-  .inbox-list,
-  .email-list {
-    max-height: 55vh;
+    gap: 0.5rem;
+    align-items: center;
   }
 }

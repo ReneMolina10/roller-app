@@ -17,7 +17,9 @@ async function initApp() {
   const savedTheme = localStorage.getItem(APP_CONFIG.THEME_KEY) || APP_CONFIG.DEFAULT_THEME;
   if (savedTheme === 'light') {
     document.documentElement.setAttribute('data-theme', 'light');
-    themeToggle.textContent = '🌙 Oscuro';
+    themeToggle.textContent = '🌙';
+  } else {
+    themeToggle.textContent = '☀️';
   }
 
   themeToggle.addEventListener('click', () => {
@@ -25,11 +27,11 @@ async function initApp() {
     if (isLight) {
       document.documentElement.removeAttribute('data-theme');
       localStorage.setItem(APP_CONFIG.THEME_KEY, 'dark');
-      themeToggle.textContent = '☀️ Claro';
+      themeToggle.textContent = '☀️';
     } else {
       document.documentElement.setAttribute('data-theme', 'light');
       localStorage.setItem(APP_CONFIG.THEME_KEY, 'light');
-      themeToggle.textContent = '🌙 Oscuro';
+      themeToggle.textContent = '🌙';
     }
   });
 
@@ -164,26 +166,46 @@ async function initApp() {
     });
   }
 
-  // Navegación entre Módulos Principales (Correos vs RollerCoin)
+  // Navegación ordenada entre Módulos (Generador / Bandeja / RollerCoin)
   const navTabs = document.querySelectorAll('.main-tab-btn');
+  let activeMainTab = 'generator';
+
+  function applyActiveMainTab(tab) {
+    activeMainTab = tab;
+    const isMobile = window.innerWidth <= 1080;
+    const emailsMod = document.getElementById('moduleEmails');
+    const colGen = document.getElementById('colGenerator');
+    const colInb = document.getElementById('colInbox');
+    const rcMod = document.getElementById('moduleRollercoin');
+
+    navTabs.forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+
+    if (tab === 'rollercoin') {
+      emailsMod.style.display = 'none';
+      rcMod.style.display = 'flex';
+      return;
+    }
+
+    rcMod.style.display = 'none';
+    emailsMod.style.display = 'grid';
+
+    if (isMobile) {
+      if (colGen) colGen.style.display = tab === 'generator' ? 'flex' : 'none';
+      if (colInb) colInb.style.display = tab === 'inbox' ? 'flex' : 'none';
+    } else {
+      if (colGen) colGen.style.display = 'flex';
+      if (colInb) colInb.style.display = 'flex';
+    }
+  }
+
   navTabs.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const tab = btn.getAttribute('data-tab');
-      navTabs.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const emailsMod = document.getElementById('moduleEmails');
-      const rcMod = document.getElementById('moduleRollercoin');
-
-      if (tab === 'emails') {
-        emailsMod.style.display = 'grid';
-        rcMod.style.display = 'none';
-      } else if (tab === 'rollercoin') {
-        emailsMod.style.display = 'none';
-        rcMod.style.display = 'flex';
-      }
+      applyActiveMainTab(btn.getAttribute('data-tab'));
     });
   });
+
+  window.addEventListener('resize', () => applyActiveMainTab(activeMainTab));
+  applyActiveMainTab('generator');
 
   // Filtros simples del generador
   document.getElementById('searchFilter').addEventListener('input', () => GENERATOR_MODULE.applyFiltersAndRender(true));

@@ -4,6 +4,22 @@
  * ============================================================================
  */
 const FALLBACK_MINER_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32' width='44' height='32'><rect width='44' height='32' rx='4' fill='%231e293b'/><text x='22' y='21' font-size='14' text-anchor='middle'>⛏️</text></svg>";
+const FALLBACK_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64'><circle cx='32' cy='32' r='30' fill='%231e293b' stroke='%233b82f6' stroke-width='2'/><text x='32' y='40' font-size='28' text-anchor='middle'>🐹</text></svg>";
+
+function getMinerIconUrl(slug) {
+  const clean = String(slug || '').toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) {
+    return clean ? `https://static.rollercoin.com/static/img/market/miners/${clean}.gif` : FALLBACK_MINER_SVG;
+  }
+  return `/api/rollercoin/image?miner=${encodeURIComponent(slug || '')}`;
+}
+
+function getAvatarIconUrl(avatarId) {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) {
+    return avatarId ? `https://static.rollercoin.com/static/img/avatar/${encodeURIComponent(avatarId)}.png` : FALLBACK_AVATAR_SVG;
+  }
+  return `/api/rollercoin/avatar?id=${encodeURIComponent(avatarId || '')}`;
+}
 
 window.ROLLERCOIN_MODULE = {
   currentData: null,
@@ -118,8 +134,8 @@ window.ROLLERCOIN_MODULE = {
 
     const avatarImg = document.getElementById('rcAvatarImg');
     if (avatarImg) {
-      avatarImg.onerror = null;
-      avatarImg.src = `/api/rollercoin/avatar?id=${encodeURIComponent(user.avatarId || '')}`;
+      avatarImg.onerror = () => { avatarImg.src = FALLBACK_AVATAR_SVG; };
+      avatarImg.src = getAvatarIconUrl(user.avatarId || '');
     }
 
     // 2. Grilla de Poder
@@ -247,7 +263,7 @@ window.ROLLERCOIN_MODULE = {
       const gainFormatted = this.formatPowerLocal(s.gain);
       const minerPowerFormatted = this.formatPowerLocal(s.power);
       const slug = s.filename || s.minerName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      const iconUrl = `/api/rollercoin/image?miner=${encodeURIComponent(slug)}`;
+      const iconUrl = getMinerIconUrl(slug);
       const tagLabel = moveLabels[s.moveType] || '';
       const gainSign = s.gain >= 0 ? '+' : '';
 
@@ -430,7 +446,7 @@ window.ROLLERCOIN_MODULE = {
         } else {
           shelfMiners.forEach(m => {
             const slug = (m.filename || m.name).toLowerCase().replace(/[^a-z0-9]+/g, '_');
-            const iconUrl = `/api/rollercoin/image?miner=${encodeURIComponent(slug)}`;
+            const iconUrl = getMinerIconUrl(slug);
             const isMoved = isOpt && m.wasMoved;
             const isStorage = isOpt && m.isFromStorage;
             const isHistory = isOpt && m.isFromHistory;
@@ -649,7 +665,7 @@ window.ROLLERCOIN_MODULE = {
     filtered.forEach((m, idx) => {
       const tr = document.createElement('tr');
       const slug = (m.filename || m.name).toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      const iconUrl = `/api/rollercoin/image?miner=${encodeURIComponent(slug)}`;
+      const iconUrl = getMinerIconUrl(slug);
       tr.innerHTML = `
         <td>#${idx + 1}</td>
         <td>

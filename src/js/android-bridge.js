@@ -10,7 +10,7 @@
 (function () {
   const STORAGE_KEY = 'calculadora_correos_db_v1';
   const SEED_FLAG_KEY = 'autoroller_seed_loaded_v1';
-  const APP_VERSION = '1.0.1';
+  const APP_VERSION = '1.0.2';
 
   const getImapPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GmailImap;
   const getOtaPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OtaUpdater;
@@ -257,6 +257,45 @@
             },
             200
           );
+        }
+
+        // Rutas nativas de RollerCoin (usa CapacitorHttp + localStorage)
+        if (pathOnly === '/api/rollercoin/room-optimize' && window.ROLLERCOIN_ANDROID) {
+          let profile = body.profile || 'wazabe';
+          let includeHistory = body.includeHistory !== false;
+          if (method === 'GET' && url.includes('?')) {
+            const params = new URLSearchParams(url.slice(url.indexOf('?')));
+            profile = params.get('profile') || profile;
+            if (params.get('includeHistory') === 'false') includeHistory = false;
+          }
+          const data = await window.ROLLERCOIN_ANDROID.getRoomData(profile, { includeHistory });
+          return jsonResponse({ ok: true, data }, 200);
+        }
+
+        if (pathOnly === '/api/rollercoin/history' && window.ROLLERCOIN_ANDROID) {
+          if (method === 'GET') {
+            let profile = 'wazabe';
+            if (url.includes('?')) {
+              const params = new URLSearchParams(url.slice(url.indexOf('?')));
+              profile = params.get('profile') || profile;
+            }
+            const res = window.ROLLERCOIN_ANDROID.getProfileHistory(profile);
+            return jsonResponse({ ok: true, profile: res.slug, history: res.profileHist }, 200);
+          }
+          if (method === 'POST') {
+            const history = window.ROLLERCOIN_ANDROID.handleHistoryPost(body);
+            return jsonResponse({ ok: true, history }, 200);
+          }
+        }
+
+        if (pathOnly === '/api/rollercoin/inventory' && window.ROLLERCOIN_ANDROID) {
+          if (method === 'GET') {
+            return jsonResponse({ ok: true, inventory: window.ROLLERCOIN_ANDROID.readInventory() }, 200);
+          }
+          if (method === 'POST') {
+            const inv = window.ROLLERCOIN_ANDROID.handleInventoryPost(body);
+            return jsonResponse({ ok: true, count: (inv.miners || []).length, inventory: inv }, 200);
+          }
         }
       } catch (err) {
         return jsonResponse({ ok: false, error: (err && err.message) || 'Error nativo Android' }, 400);
