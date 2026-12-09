@@ -10,7 +10,7 @@
 (function () {
   const STORAGE_KEY = 'calculadora_correos_db_v1';
   const SEED_FLAG_KEY = 'autoroller_seed_loaded_v1';
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.1';
 
   const getImapPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GmailImap;
   const getOtaPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OtaUpdater;

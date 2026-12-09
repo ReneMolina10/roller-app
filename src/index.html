@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#12192b" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
   <title>Auto Roller · Correos + RollerCoin Optimizer</title>
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/layout.css" />
@@ -27,8 +28,8 @@
        ======================================================================== -->
   <header class="app-header">
     <div class="header-brand">
-      <span class="brand-icon">⚡</span>
-      <span class="brand-title">Control Hub</span>
+      <img src="assets/icon.png" alt="Auto Roller" style="width: 30px; height: 30px; border-radius: 8px; object-fit: cover;" />
+      <span class="brand-title">Auto Roller</span>
     </div>
 
     <nav class="main-nav-tabs">
@@ -653,12 +654,13 @@
 
   <!-- MODAL 4: AJUSTES MÓVILES (NOTIFICACIONES, GMAIL IMAP Y ACTUALIZACIONES OTA) -->
   <div id="mobileSettingsModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card modal-lg">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
-        <h2 style="font-size: 1.15rem; font-weight: 800;">⚙️ Ajustes · Auto Roller</h2>
+    <div class="modal-card modal-lg mobile-settings-card">
+      <div class="mobile-settings-header">
+        <h2 style="font-size: 1.12rem; font-weight: 800;">⚙️ Ajustes · Auto Roller</h2>
         <button type="button" id="btnCloseMobileSettings" class="btn-outline btn-sm">Cerrar ✕</button>
       </div>
 
+      <div class="mobile-settings-body">
       <!-- 1. Notificaciones en bandeja del teléfono -->
       <div class="settings-section">
         <div class="settings-section-head">
@@ -738,6 +740,7 @@
         <button type="button" id="btnResetOta" class="btn-danger-outline btn-sm" style="display: none; width: 100%; margin-top: 0.6rem;">
           ↺ Restaurar versión base del APK
         </button>
+      </div>
       </div>
     </div>
   </div>
